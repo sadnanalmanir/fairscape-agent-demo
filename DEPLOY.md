@@ -176,32 +176,19 @@ Render Blueprints / paid services commonly require a **credit card**, even when 
 
 ## 5. Vercel (frontend only) + Railway / FastAPI Cloud (API)
 
-Use this only if you want a separate frontend host.
+**Full step-by-step:** **[docs/VERCEL.md](./docs/VERCEL.md)**
 
-### Backend (Railway or FastAPI Cloud)
+### Short version
 
-Deploy API (Railway full `Dockerfile`, or FastAPI Cloud `backend/`). Note the public API URL, e.g. `https://….up.railway.app`.
+1. API already live (FastAPI Cloud or Railway).
+2. [vercel.com/new](https://vercel.com/new) → import GitHub repo.
+3. **Root Directory:** `frontend`
+4. Env: `VITE_API_BASE=https://YOUR_API…` (no trailing slash, no `/api`).
+5. Deploy → copy `https://YOUR_UI.vercel.app`.
+6. On API set `CORS_ORIGINS=https://YOUR_UI.vercel.app` and redeploy API if needed.
+7. Open UI; paste `APP_API_KEY` in the status card if auth is enabled.
 
-Set:
-
-```text
-CORS_ORIGINS=https://your-app.vercel.app
-APP_API_KEY=<secret>
-```
-
-### Frontend (Vercel)
-
-1. Import the GitHub repo in Vercel.
-2. **Root Directory:** `frontend`
-3. Env:
-
-   | Name | Value |
-   |------|--------|
-   | `VITE_API_BASE` | `https://your-api.up.railway.app` (no trailing slash) |
-
-4. Deploy. The SPA will call `${VITE_API_BASE}/api/...`.
-
-Do **not** put `GROQ_API_KEY` in Vercel. Prefer users enter `APP_API_KEY` in the UI (sessionStorage) when the API requires it—the status card shows an API key field when `auth_required` is true.
+Do **not** put `GROQ_API_KEY` in Vercel.
 
 ---
 

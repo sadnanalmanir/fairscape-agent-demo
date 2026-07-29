@@ -110,7 +110,8 @@ git push -u origin main
 Set secrets: `GROQ_API_KEY`, optional `APP_API_KEY`.
 
 Full guide (Railway vs FastAPI Cloud vs Render): **[DEPLOY.md](./DEPLOY.md)**.  
-**FastAPI Cloud only (detailed steps):** **[docs/FASTAPI_CLOUD.md](./docs/FASTAPI_CLOUD.md)**.
+**FastAPI Cloud (API):** **[docs/FASTAPI_CLOUD.md](./docs/FASTAPI_CLOUD.md)**.  
+**Vercel (frontend):** **[docs/VERCEL.md](./docs/VERCEL.md)**.
 
 ## Configuration
 

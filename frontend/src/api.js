@@ -1,12 +1,22 @@
 /**
  * API client helpers for local (Vite proxy), Docker (nginx /api),
- * and single-service production (same origin /api).
+ * single-service production (same origin /api), and Vercel split deploy.
  *
- * Optional VITE_API_BASE: absolute backend URL without trailing slash
- * (only needed for split deploys, e.g. Vercel frontend + Render API).
+ * VITE_API_BASE: absolute backend URL without trailing slash.
+ * Required on Vercel (set in Project → Environment Variables, then redeploy).
+ * Example: https://your-app.fastapicloud.dev
  */
 
 const API_BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/$/, '')
+
+// Help catch misconfigured Vercel builds (missing VITE_API_BASE).
+if (import.meta.env.PROD && !API_BASE && typeof console !== 'undefined') {
+  console.warn(
+    '[fairscape-agent] VITE_API_BASE is empty. ' +
+      'On Vercel, set it to your API origin (no trailing slash) and redeploy. ' +
+      'Requests will go to this host /api/* and will fail unless an API is proxied here.'
+  )
+}
 
 export function apiUrl(path) {
   const p = path.startsWith('/') ? path : `/${path}`
