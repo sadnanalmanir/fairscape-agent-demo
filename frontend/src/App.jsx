@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { apiFetch } from './api'
+import { apiFetch, getStoredApiKey, persistApiKey } from './api'
 import './App.css'
 
 const EXAMPLE_GOALS = [
@@ -35,9 +35,8 @@ function App() {
   const [tools, setTools] = useState([])
   const [workspace, setWorkspace] = useState(null)
   const [activeTab, setActiveTab] = useState('agent')
-  const [apiKeyInput, setApiKeyInput] = useState(
-    () => (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('APP_API_KEY')) || ''
-  )
+  const [apiKeyInput, setApiKeyInput] = useState(() => getStoredApiKey())
+  const [apiKeySaved, setApiKeySaved] = useState(() => Boolean(getStoredApiKey()))
 
   useEffect(() => {
     apiFetch('/provider')
@@ -54,16 +53,29 @@ function App() {
   }, [])
 
   function saveApiKey() {
-    if (apiKeyInput.trim()) {
-      sessionStorage.setItem('APP_API_KEY', apiKeyInput.trim())
-    } else {
-      sessionStorage.removeItem('APP_API_KEY')
+    const k = persistApiKey(apiKeyInput)
+    setApiKeyInput(k)
+    setApiKeySaved(Boolean(k))
+    setError(null)
+    return k
+  }
+
+  /** Always sync the input box into sessionStorage before authenticated calls. */
+  function ensureApiKeyForRequest() {
+    const k = persistApiKey(apiKeyInput)
+    setApiKeySaved(Boolean(k))
+    if (provider?.auth_required && !k) {
+      throw new Error(
+        'This API requires APP_API_KEY. Paste the same secret from FastAPI Cloud → Environment Variables into “Deploy API key”, then Save or run again.'
+      )
     }
+    return k
   }
 
   async function refreshWorkspace() {
     try {
-      const r = await apiFetch('/workspace?path=.')
+      const key = persistApiKey(apiKeyInput)
+      const r = await apiFetch('/workspace?path=.', { apiKey: key })
       if (r.ok) {
         const data = await r.json()
         setWorkspace(data.listing)
@@ -89,8 +101,10 @@ function App() {
     setActiveTab('agent')
 
     try {
+      const key = ensureApiKeyForRequest()
       const response = await apiFetch('/run', {
         method: 'POST',
+        apiKey: key,
         body: JSON.stringify({ goal: goal.trim() }),
       })
 
@@ -116,7 +130,11 @@ function App() {
     setActiveTab('demo')
 
     try {
-      const response = await apiFetch('/run-demo?reset=true', { method: 'POST' })
+      const key = ensureApiKeyForRequest()
+      const response = await apiFetch('/run-demo?reset=true', {
+        method: 'POST',
+        apiKey: key,
+      })
       if (!response.ok) {
         throw new Error(await parseError(response))
       }
@@ -182,20 +200,45 @@ function App() {
           </div>
           {provider?.auth_required && (
             <div className="api-key-box">
-              <label htmlFor="api-key">Deploy API key</label>
+              <label htmlFor="api-key">
+                Deploy API key{' '}
+                <span className="muted">
+                  (must match server <code>APP_API_KEY</code>)
+                </span>
+              </label>
               <div className="api-key-row">
                 <input
                   id="api-key"
                   type="password"
                   value={apiKeyInput}
-                  onChange={(e) => setApiKeyInput(e.target.value)}
-                  placeholder="X-API-Key for this deploy"
+                  onChange={(e) => {
+                    setApiKeyInput(e.target.value)
+                    setApiKeySaved(false)
+                  }}
+                  onBlur={saveApiKey}
+                  placeholder="Paste APP_API_KEY from API dashboard"
                   autoComplete="off"
                 />
-                <button type="button" className="secondary-btn" onClick={saveApiKey}>
+                <button
+                  type="button"
+                  className="secondary-btn"
+                  onClick={() => {
+                    saveApiKey()
+                    refreshWorkspace()
+                  }}
+                >
                   Save
                 </button>
               </div>
+              <p className="api-key-hint">
+                {apiKeySaved ? (
+                  <span className="ok">Key saved for this browser tab — sent as X-API-Key.</span>
+                ) : (
+                  <span className="warn">
+                    Paste the key, click Save (or run — it auto-saves), then retry.
+                  </span>
+                )}
+              </p>
             </div>
           )}
         </div>

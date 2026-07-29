@@ -39,7 +39,10 @@ ensure_workspace()
 
 APP_ENV = os.getenv("APP_ENV", "development").lower()
 IS_PROD = APP_ENV in {"production", "prod"}
-APP_API_KEY = os.getenv("APP_API_KEY", "").strip()
+# Strip whitespace/quotes — common when pasting secrets into dashboards
+APP_API_KEY = (
+    os.getenv("APP_API_KEY", "").strip().strip('"').strip("'").strip()
+)
 STATIC_DIR = Path(os.getenv("STATIC_DIR", "")).resolve() if os.getenv("STATIC_DIR") else None
 
 
@@ -62,12 +65,25 @@ app = FastAPI(
     redoc_url=None if (IS_PROD and os.getenv("DISABLE_DOCS", "true").lower() == "true") else "/redoc",
 )
 
+_cors_origins = _parse_cors_origins()
+# Browsers disallow credentials + Access-Control-Allow-Origin: *
+# We don't send cookies, so credentials can stay false when origins is *.
+_cors_credentials = _cors_origins != ["*"]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=_parse_cors_origins(),
-    allow_credentials=True,
+    allow_origins=_cors_origins,
+    allow_credentials=_cors_credentials,
     allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["*"],
+    # Explicit headers so preflight allows the deploy API key
+    allow_headers=[
+        "Authorization",
+        "Content-Type",
+        "X-API-Key",
+        "X-Requested-With",
+        "Accept",
+    ],
+    expose_headers=["*"],
 )
 
 
@@ -96,20 +112,33 @@ app.add_middleware(SecurityHeadersMiddleware)
 # Auth (optional shared secret for public deploys)
 # ---------------------------------------------------------------------------
 
+def _api_keys_match(provided: str, expected: str) -> bool:
+    """Constant-time compare; unequal lengths are simply a mismatch."""
+    a = (provided or "").strip().strip('"').strip("'").encode("utf-8")
+    b = (expected or "").encode("utf-8")
+    if not a or not b or len(a) != len(b):
+        return False
+    return secrets.compare_digest(a, b)
+
+
 def require_api_key(request: Request) -> None:
     """If APP_API_KEY is set, require X-API-Key or Authorization: Bearer."""
     if not APP_API_KEY:
         return
-    header_key = request.headers.get("x-api-key", "")
-    auth = request.headers.get("authorization", "")
+    header_key = (request.headers.get("x-api-key") or "").strip()
+    auth = request.headers.get("authorization") or ""
     bearer = ""
     if auth.lower().startswith("bearer "):
         bearer = auth[7:].strip()
     provided = header_key or bearer
-    if not provided or not secrets.compare_digest(provided, APP_API_KEY):
+    if not _api_keys_match(provided, APP_API_KEY):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Missing or invalid API key. Set X-API-Key header.",
+            detail=(
+                "Missing or invalid API key. "
+                "Send header X-API-Key with the same value as server APP_API_KEY "
+                "(Dashboard secret). In the UI: paste key → Save, then retry."
+            ),
         )
 
 

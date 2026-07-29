@@ -109,6 +109,16 @@ header {
   font-size: 0.8rem;
 }
 
+.api-key-hint {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.api-key-hint code {
+  font-size: 0.7rem;
+}
+
 .warn {
   color: #d97706;
   font-weight: 600;
