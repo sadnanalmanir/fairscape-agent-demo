@@ -89,28 +89,27 @@ chmod +x scripts/run-complete-demo.sh
 ./scripts/run-complete-demo.sh
 ```
 
-## Deploy (Render / Railway / Vercel)
+## Deploy (Railway / FastAPI Cloud / Render / Vercel)
 
-**Short answer:** yes for **Render** and **Railway** (full stack). **Vercel** is SPA-only; put the API on Render/Railway.
-
-| Platform | Full stack? | Notes |
-|----------|-------------|--------|
-| Render | Yes | Docker + disk — use `render.yaml` |
-| Railway | Yes | Docker — use `railway.toml` |
-| Vercel | Frontend only | Heavy Python CLI does not fit serverless |
+| Platform | Full stack? | Card? | Notes |
+|----------|-------------|-------|--------|
+| **Railway** | **Yes (best fit)** | Trial often **no card** | Root `Dockerfile` + `railway.toml` |
+| **FastAPI Cloud** | API-focused | **Hobby free, no card** | Easy DX; **512 MB** may OOM fairscape-cli |
+| Render | Yes | Blueprint often **needs card** | `render.yaml` |
+| Vercel | Frontend only | Free tier OK | Point `VITE_API_BASE` at Railway/FastAPI Cloud |
 
 Production image is a **single container** (`Dockerfile` at repo root): SPA + FastAPI + fairscape-cli.
 
 ```bash
-# Push to GitHub, then connect Render Blueprint or Railway
+# Push to GitHub, then Deploy from GitHub on Railway
 git init && git add . && git commit -m "Deploy fairscape agent demo"
 git remote add origin https://github.com/<you>/fairscape-agent-demo.git
 git push -u origin main
 ```
 
-Set secrets on the platform: `GROQ_API_KEY`, optional `APP_API_KEY`.
+Set secrets: `GROQ_API_KEY`, optional `APP_API_KEY`.
 
-Full checklist, security, and platform steps: **[DEPLOY.md](./DEPLOY.md)**.
+Full guide (Railway vs FastAPI Cloud vs Render): **[DEPLOY.md](./DEPLOY.md)**.
 
 ## Configuration
 
