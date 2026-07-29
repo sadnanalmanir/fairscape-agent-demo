@@ -1,0 +1,17 @@
+**/.venv
+**/venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+!**/.env.example
+backend/workspace/**
+!backend/workspace/.gitkeep
+.git
+.github
+**/.DS_Store
+**/*.md
+!README.md

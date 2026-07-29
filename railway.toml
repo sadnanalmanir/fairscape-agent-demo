@@ -1,0 +1,18 @@
+# Railway — deploy from GitHub with Docker
+# https://docs.railway.app/deploy/dockerfiles
+#
+# 1. New Project → Deploy from GitHub
+# 2. Root directory = this repo
+# 3. Set variables: GROQ_API_KEY, APP_ENV=production, APP_API_KEY (optional)
+# 4. Optional: attach a volume at /app/workspace
+
+[build]
+dockerfilePath = "Dockerfile"
+
+[deploy]
+healthcheckPath = "/health"
+healthcheckTimeout = 120
+restartPolicyType = "on_failure"
+restartPolicyMaxRetries = 5
+
+# Railway injects PORT; our CMD already uses ${PORT}

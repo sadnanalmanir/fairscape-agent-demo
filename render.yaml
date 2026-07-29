@@ -1,0 +1,43 @@
+# Render Blueprint — one-click deploy from GitHub
+# https://render.com/docs/blueprint-spec
+#
+# Dashboard: New → Blueprint → connect this repo
+# Then set GROQ_API_KEY (and optional APP_API_KEY) as secrets.
+
+services:
+  - type: web
+    name: fairscape-agent-demo
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: starter
+    # fairscape-cli + agent turns can exceed default free-tier timeouts
+    healthCheckPath: /health
+    # Attach a disk so workspace survives redeploys
+    disk:
+      name: fairscape-workspace
+      mountPath: /app/workspace
+      sizeGB: 1
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: STATIC_DIR
+        value: /app/static
+      - key: FAIRSCAPE_WORKSPACE
+        value: /app/workspace
+      - key: DISABLE_DOCS
+        value: "true"
+      - key: AGENT_MAX_STEPS
+        value: "40"
+      - key: FAIRSCAPE_CMD_TIMEOUT
+        value: "180"
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: GROQ_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: GROQ_API_KEY
+        sync: false
+      - key: APP_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        value: "*"
