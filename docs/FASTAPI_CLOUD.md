@@ -389,11 +389,38 @@ Dashboard: metrics, logs, env vars, domains — [dashboard.fastapicloud.com](htt
 
 ## Troubleshooting
 
+### `sh: 1: exec: fastapi: not found` (runtime / start log)
+
+**Cause:** FastAPI Cloud starts the app with the **`fastapi` CLI** (`fastapi run`).  
+If install used an empty `pyproject.toml` `[project] dependencies = []`, **no packages are installed**, so `fastapi` is missing even if `requirements.txt` lists them.
+
+Cloud prefers **`pyproject.toml` dependencies** when that file exists.
+
+**Fix (already applied in this repo):**
+
+1. Put real deps in `backend/pyproject.toml` → `[project] dependencies = [...]`
+2. Include explicitly:
+   - `fastapi[standard]>=…`
+   - `fastapi-cli>=0.0.16`
+3. Keep `[tool.fastapi] entrypoint = "main:app"`
+4. Redeploy from `backend/`:
+
+```bash
+cd backend
+source .venv/bin/activate
+fastapi deploy
+```
+
+Confirm the **build** log shows installing `fastapi` / `fastapi-cli`, not only packaging.
+
+If it still fails, open deploy logs and search for install errors on `fairscape-cli` (a failed install can leave a half-empty environment).
+
 | Symptom | What to try |
 |---------|-------------|
-| `fastapi: command not found` | `pip install "fastapi[standard]"` or activate `.venv` |
+| `fastapi: command not found` **locally** | `pip install "fastapi[standard]"` or activate `.venv` |
+| `exec: fastapi: not found` **on Cloud** | Fix `pyproject.toml` dependencies (above); redeploy |
 | Not logged in | `fastapi login` |
-| Build fails installing fairscape | Check deploy logs; ensure `requirements.txt` is in upload root (`backend/`); try Python 3.12 |
+| Build fails installing fairscape | Check deploy logs; Python 3.12; heavy deps may need Railway |
 | App starts but `/api/run-demo` 500 / killed | Hobby **512 MB** — OOM likely; use Railway or skip heavy CLI |
 | Agent returns 500 “Missing GROQ_API_KEY” | Set secret + **Save and Redeploy** |
 | Browser CORS errors | Set `CORS_ORIGINS` to exact UI origin |

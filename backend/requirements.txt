@@ -1,14 +1,12 @@
-# API (+ fastapi-cloud-cli via [standard] extra)
+# Keep in sync with pyproject.toml [project.dependencies]
+# Local: pip install -r requirements.txt
+# FastAPI Cloud: uses pyproject.toml when present
+
 fastapi[standard]>=0.115.6,<1.0
+fastapi-cli>=0.0.16
 uvicorn[standard]>=0.34.0
 python-dotenv>=1.0.1
-
-# Groq via OpenAI-compatible client
 openai>=1.40.0,<3.0.0
-
-# Fairscape stack
-# Install fairscape-cli first; then ensure pydantic-ai is modern enough
-# so `fairscape-cli` can import its optional interpret deps cleanly.
 fairscape-cli>=1.2.9
 pydantic-ai>=2.0.0
 pandas>=2.0.0

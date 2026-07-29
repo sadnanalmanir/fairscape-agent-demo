@@ -3,10 +3,23 @@ name = "fairscape-agent-backend"
 version = "1.0.0"
 description = "Groq agent harness + fairscape-cli tools (FastAPI)"
 requires-python = ">=3.11,<3.14"
-# Dependencies are listed in requirements.txt for FastAPI Cloud / pip installs.
-# Keep this file for Python version + FastAPI entrypoint discovery.
-dependencies = []
+# FastAPI Cloud installs from pyproject.toml when present (not requirements.txt alone).
+# Keep this list complete so the `fastapi` CLI binary exists at runtime.
+dependencies = [
+  "fastapi[standard]>=0.115.6,<1.0",
+  "fastapi-cli>=0.0.16",
+  "uvicorn[standard]>=0.34.0",
+  "python-dotenv>=1.0.1",
+  "openai>=1.40.0,<3.0.0",
+  "fairscape-cli>=1.2.9",
+  "pydantic-ai>=2.0.0",
+  "pandas>=2.0.0",
+]
+
+[project.scripts]
+# Not required by FastAPI Cloud, but useful for local checks.
+# Cloud runs: fastapi run (from fastapi-cli / fastapi[standard])
 
 [tool.fastapi]
-# Used by `fastapi dev` / `fastapi deploy` to find the ASGI app
+# ASGI app object for `fastapi run` / `fastapi deploy`
 entrypoint = "main:app"
