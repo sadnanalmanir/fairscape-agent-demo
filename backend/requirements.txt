@@ -1,5 +1,5 @@
-# API
-fastapi>=0.115.6,<1.0
+# API (+ fastapi-cloud-cli via [standard] extra)
+fastapi[standard]>=0.115.6,<1.0
 uvicorn[standard]>=0.34.0
 python-dotenv>=1.0.1
 

@@ -125,42 +125,39 @@ railway domain
 
 [FastAPI Cloud](https://fastapicloud.com) is from the FastAPI team. **Hobby is $0, no credit card.**
 
+**Full step-by-step for this repo:** **[docs/FASTAPI_CLOUD.md](./docs/FASTAPI_CLOUD.md)**
+
+### Short version
+
+```bash
+# Account: https://dashboard.fastapicloud.com/signup  (Hobby)
+
+cd backend
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+fastapi login
+fastapi deploy
+# → https://YOUR_APP.fastapicloud.dev
+```
+
+Then in the dashboard → **Environment Variables** (Save and Redeploy):
+
+- `GROQ_API_KEY` (secret)
+- `APP_ENV=production`
+- `APP_API_KEY` (secret, recommended)
+- `FAIRSCAPE_WORKSPACE=/tmp/fairscape-workspace`
+- `CORS_ORIGINS=*` or your UI origin
+
 ### Fit for *this* project
 
 | Good | Risky |
 |------|--------|
 | Free, simple `fastapi deploy` | Hobby is **0.1 vCPU / 512 MB** (tight for fairscape-cli) |
 | Great pure FastAPI DX | **Scale-to-zero** → cold starts; workspace may **not** persist |
-| Secrets via platform | Heavy Docker multi-stage image may not match their default Python builder |
-| | Long `/run` and `/run-demo` (~1 min) may time out or OOM |
+| Secrets via platform | Long `/run` and `/run-demo` (~1 min) may time out or OOM |
 
-**Honest expectation:** FastAPI Cloud is excellent for a normal FastAPI API. This demo’s **fairscape-cli** stack may fail or be flaky on Hobby RAM. Worth a try; fall back to Railway if builds OOM.
-
-### Steps (backend-focused)
-
-1. Sign up at [dashboard.fastapicloud.com](https://dashboard.fastapicloud.com/signup) (Hobby).
-2. Install CLI per their docs (typically involves the `fastapi` CLI / cloud plugin).
-3. Deploy from **`backend/`** (not repo root), because their flow is Python/`requirements.txt` oriented:
-
-   ```bash
-   cd backend
-   # Ensure GROQ_API_KEY etc. are set as secrets in the FastAPI Cloud dashboard
-   fastapi deploy   # exact command per current FastAPI Cloud docs
-   ```
-
-4. Set env secrets in the dashboard:
-
-   - `GROQ_API_KEY`
-   - `APP_ENV=production`
-   - `APP_API_KEY` (recommended)
-   - `FAIRSCAPE_WORKSPACE=/tmp/workspace` or path they allow
-   - `CORS_ORIGINS=*` or your frontend origin
-
-5. Frontend options:
-   - **A)** API only on FastAPI Cloud; keep UI local or on Vercel with `VITE_API_BASE=https://your-api...`
-   - **B)** If deploy allows a custom image / monorepo, use root `Dockerfile` — only if the platform supports it (confirm in their current docs).
-
-If install of `fairscape-cli` fails or the dyno OOMs, **use Railway** instead—don’t fight Hobby limits.
+If install of `fairscape-cli` fails or the dyno OOMs, **use Railway** instead.
 
 ---
 

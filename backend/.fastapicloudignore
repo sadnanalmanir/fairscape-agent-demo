@@ -1,0 +1,11 @@
+# Extra excludes on top of .gitignore for FastAPI Cloud uploads
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+workspace/*
+!workspace/.gitkeep
+.env
+.env.*
+*.log
